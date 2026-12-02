@@ -272,7 +272,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const message = contentType.includes('text/plain') ? await response.text() : '';
                 throw new Error(message || 'Could not add member. Reload the page and try again.');
             }
-            const data = await response.json();
+            let data;
+            try { data = await response.json(); }
+            catch { throw new Error('The server returned an invalid response. Reload the page and search for the member before trying again.'); }
             if (!response.ok) throw new Error(data.error || 'Could not add member.');
             const member = data.member;
             const option = new Option('', member.label);

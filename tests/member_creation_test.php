@@ -18,7 +18,7 @@ function memberRequest(array $input): array {
     } finally { ob_end_clean(); }
     return [http_response_code(), json_decode($body, true, 512, JSON_THROW_ON_ERROR)];
 }
-$pdo = getDB();
+$pdo = getDB(true);
 $token = bin2hex(random_bytes(8));
 $input = ['mobile_number' => '+97798' . random_int(10000000, 99999999), 'full_name' => 'Member regression ' . $token, 'intro' => 'Introduction ' . $token];
 $createdId = null;

@@ -4,7 +4,7 @@ include "config/constant.php";
 /**
  * Get PDO connection singleton
  */
-function getDB(): PDO
+function getDB(bool $throwOnFailure = false): PDO
 {
     static $pdo = null;
 
@@ -29,6 +29,7 @@ function getDB(): PDO
             }
             $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
         } catch (PDOException $e) {
+            if ($throwOnFailure) throw $e;
             error_log((string)$e);
             http_response_code(503);
             echo '<!DOCTYPE html>

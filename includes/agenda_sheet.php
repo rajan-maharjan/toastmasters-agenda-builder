@@ -150,6 +150,8 @@ $clubs = $meeting['clubs'] ?? [];
         <p>Enter role taker detail.</p>
         <label>Mobile Number * <input data-new-member="mobile_number" type="tel" inputmode="tel" maxlength="20"></label>
         <label>Full Name * <input data-new-member="full_name" maxlength="500"></label>
+        <label>Club * <select data-new-member="club_id"><option value="">Select club</option><?php foreach ($activeClubs ?? [] as $club): ?><option value="<?= agendaEscape($club['club_id']) ?>"><?= agendaEscape($club['name']) ?></option><?php endforeach; ?></select></label>
+        <label>Gender * <select data-new-member="gender"><option value="">Select gender</option><option value="M">Male</option><option value="F">Female</option></select></label>
         <label>Introduction (optional) <textarea data-new-member="intro" maxlength="1500" rows="4"></textarea></label>
         <p data-member-error role="status"></p>
         <button type="button" data-create-member class="btn btn-primary">Add member</button>

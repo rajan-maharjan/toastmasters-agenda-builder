@@ -13,6 +13,12 @@ A lightweight, web-based meeting agenda management and publishing application de
 
 ### Member reference migration
 
+For the mobile-number member form, also run `php sql/migrate_member_optional_fields.php`
+before deploying the updated member form and catalogue queries. It sets defaults for unused
+required columns and adds nullable `tin_members.club_id` if missing, without changing existing
+member values. New inserts include only supplied mobile number, name, club, gender, and
+introduction (`intro`); `member_id` is then set to the generated `id` in the same transaction.
+
 When upgrading an existing database, pause agenda editing and run
 `php sql/migrate_member_references.php` from the project root before serving the updated code.
 Reload open agenda forms afterwards. The migration converts existing

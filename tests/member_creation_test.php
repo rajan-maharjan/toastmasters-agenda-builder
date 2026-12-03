@@ -29,7 +29,7 @@ try {
     $stmt = $pdo->prepare('SELECT id, member_id, gender, intro FROM tin_members WHERE id = ?');
     $stmt->execute([$createdId]);
     $row = $stmt->fetch();
-    checkMember($row && (string)$row['id'] === $createdId && $row['member_id'] === null && $row['gender'] === null, 'Response must use auto-generated ID and leave legacy ID/gender unset.');
+    checkMember($row && (string)$row['id'] === $createdId && (string)$row['member_id'] === $createdId && $row['gender'] === null, 'Member ID must equal the generated ID and optional gender must remain unset.');
     checkMember(isset(getRoleMembers()[$createdId]), 'New member is missing from agenda suggestions.');
     [$status] = memberRequest($input);
     checkMember($status === 422, 'Duplicate member should be rejected.');

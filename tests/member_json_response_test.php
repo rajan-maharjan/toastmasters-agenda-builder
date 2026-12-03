@@ -10,7 +10,10 @@ class MemberJsonDatabase extends PDO {
     private bool $transaction = false;
     public function __construct() {}
     public function query(string $query, ?int $fetchMode = null, mixed ...$fetchModeArgs): PDOStatement|false { return new MemberJsonStatement(1); }
-    public function prepare(string $query, array $options = []): PDOStatement|false { return new MemberJsonStatement(); }
+    public function prepare(string $query, array $options = []): PDOStatement|false {
+        $GLOBALS['memberQueries'][] = $query;
+        return new MemberJsonStatement();
+    }
     public function beginTransaction(): bool { $this->transaction = true; return true; }
     public function inTransaction(): bool { return $this->transaction; }
     public function commit(): bool { $this->transaction = false; return true; }
@@ -31,6 +34,7 @@ $source = file_get_contents(__DIR__ . '/../create_member.php');
 // Replace only dependency loading so the actual endpoint runs against the doubles above.
 $source = preg_replace('/^\s*require_once[^;]+;/m', '', substr($source, 5));
 foreach ([false, true] as $failConnection) {
+    $memberQueries = [];
     $_POST = ['mobile_number' => '+9779851122778', 'full_name' => 'JSON Test', 'intro' => ''];
     http_response_code(200);
     ob_start();
@@ -41,6 +45,10 @@ foreach ([false, true] as $failConnection) {
         if (http_response_code() !== 500 || !isset($data['error'])) throw new RuntimeException('Database failure did not return a JSON error.');
     } elseif (http_response_code() !== 200 || ($data['member']['member_id'] ?? null) !== 42) {
         throw new RuntimeException('Debug output corrupted the successful creation response.');
+    }
+    if (!$failConnection && (!in_array('INSERT INTO tin_members (mobile_number,full_name) VALUES (?,?)', $memberQueries, true)
+        || !in_array('UPDATE tin_members SET member_id = ? WHERE id = ?', $memberQueries, true))) {
+        throw new RuntimeException('Creation must omit empty fields and synchronize member_id.');
     }
 }
 echo "PASS: SQL debug output is discarded; success and database failure responses are valid JSON.\n";

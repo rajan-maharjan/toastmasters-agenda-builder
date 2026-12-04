@@ -22,7 +22,8 @@ try {
         $club->execute([$values['club_id']]);
         if (!$club->fetchColumn()) throw new InvalidArgumentException('Select a valid club.');
     }
-    // Serialize creation because the imported member table has no unique mobile number key.
+   
+    
     if (!$pdo->query("SELECT GET_LOCK('agenda_member_creation', 5)")->fetchColumn()) throw new RuntimeException('Please retry.');
     try {
         $pdo->beginTransaction();

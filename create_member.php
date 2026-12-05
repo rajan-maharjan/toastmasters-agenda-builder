@@ -35,7 +35,6 @@ try {
         $stage = 'duplicate_check_execute';
         $stmt->execute([$values['mobile_number'],$values['full_name']]);
         if ($stmt->fetchColumn()) throw new InvalidArgumentException('A member with this mobile number or name already exists. Select their club to find them in the suggestions.');
-        // Column names come only from the validated allowlist above. Omit blank optional values.
         $insertValues = array_filter($values, static fn($value) => $value !== '');
         $columns = implode(',', array_keys($insertValues));
         $placeholders = implode(',', array_fill(0, count($insertValues), '?'));

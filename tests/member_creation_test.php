@@ -39,6 +39,16 @@ try {
     $meetingId = $pdo->query('SELECT id FROM tiab_meetings ORDER BY id LIMIT 1')->fetchColumn();
     checkMember($meetingId !== false, 'This integration check requires an existing development agenda.');
     $pdo->beginTransaction();
+    $club = $pdo->query('SELECT club_id, club_name FROM tin_clubs ORDER BY club_id LIMIT 1')->fetch();
+    checkMember((bool)$club, 'This integration check requires a development club.');
+    if ($pdo->query("SHOW COLUMNS FROM tin_members LIKE 'club_id'")->fetch()) {
+        $pdo->prepare('UPDATE tin_members SET club_id = ? WHERE id = ?')->execute([$club['club_id'], $createdId]);
+    } else {
+        $pdo->prepare("INSERT INTO tin_members_club_role (member_id,club_id,role_code,fy_id) VALUES (?,?,'MEM',5)")->execute([$createdId, $club['club_id']]);
+    }
+    $catalogueMember = getRoleMembers()[$createdId];
+    checkMember(in_array((string)$club['club_id'], $catalogueMember['club_ids'], true), 'Member club is missing from autocomplete.');
+    checkMember(str_contains($catalogueMember['label'], '(' . $club['club_name'] . ')'), 'Autocomplete label is missing the club name.');
     $pdo->prepare('INSERT INTO tiab_functional_roles (meeting_id, role_key, member_id) VALUES (?, ?, ?)')->execute([$meetingId, 'member_regression_test', $createdId]);
     $meeting = getMeetingFull((int)$meetingId);
     checkMember((string)$meeting['role_member_ids']['member_regression_test'] === $createdId, 'Agenda lost the generated member ID.');

@@ -142,7 +142,6 @@ function getRoleMembers(): array
         $members[(string)$member['member_id']] = $member;
     }
     $links = getDB()->query("SELECT DISTINCT m.id AS member_id, a.club_id, c.club_name FROM tin_members_club_role a JOIN tin_members m ON m.member_id = a.member_id JOIN tin_clubs c ON c.club_id = a.club_id
-        UNION SELECT m.id AS member_id, m.club_id, c.club_name FROM tin_members m JOIN tin_clubs c ON c.club_id = m.club_id
         ORDER BY club_name, club_id");
     foreach ($links as $link) {
         $key = (string)$link['member_id'];

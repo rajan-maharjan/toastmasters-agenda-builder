@@ -11,7 +11,4 @@ $pdo->exec("ALTER TABLE tin_members
     ALTER COLUMN profile_link SET DEFAULT '',
     ALTER COLUMN updated_by SET DEFAULT 0,
     MODIFY gender ENUM('M','F') NULL DEFAULT NULL");
-if (!$pdo->query("SHOW COLUMNS FROM tin_members LIKE 'club_id'")->fetch()) {
-    $pdo->exec('ALTER TABLE tin_members ADD COLUMN club_id VARCHAR(10) NULL DEFAULT NULL');
-}
-echo "Member creation defaults and optional club field are ready.\n";
+echo "Member creation defaults are ready. Club assignments use tin_members_club_role.\n";

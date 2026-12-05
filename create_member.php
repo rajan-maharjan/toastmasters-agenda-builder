@@ -30,12 +30,17 @@ try {
         $stmt->execute([$values['mobile_number'],$values['full_name']]);
         if ($stmt->fetchColumn()) throw new InvalidArgumentException('A member with this mobile number or name already exists. Select their club to find them in the suggestions.');
         $insertValues = array_filter($values, static fn($value) => $value !== '');
+        unset($insertValues['club_id']); // Club membership belongs in the association table.
         $columns = implode(',', array_keys($insertValues));
         $placeholders = implode(',', array_fill(0, count($insertValues), '?'));
         $stmt=$pdo->prepare("INSERT INTO tin_members ($columns) VALUES ($placeholders)");
         $stmt->execute(array_values($insertValues));
         $memberId = $pdo->lastInsertId();
         $pdo->prepare('UPDATE tin_members SET member_id = ? WHERE id = ?')->execute([$memberId, $memberId]);
+        if ($values['club_id'] !== '') {
+            $pdo->prepare("INSERT INTO tin_members_club_role (member_id,club_id,fy_id,is_primary,role_code) VALUES (?,?,5,'Y','MEM')")
+                ->execute([$memberId, $values['club_id']]);
+        }
         $member = getRoleMembers()[$memberId];
         $responseJson = json_encode(['member'=>$member], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         $pdo->commit();

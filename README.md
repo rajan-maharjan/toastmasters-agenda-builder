@@ -15,9 +15,11 @@ A lightweight, web-based meeting agenda management and publishing application de
 
 For the mobile-number member form, also run `php sql/migrate_member_optional_fields.php`
 before deploying the updated member form and catalogue queries. It sets defaults for unused
-required columns and adds nullable `tin_members.club_id` if missing, without changing existing
-member values. New inserts include only supplied mobile number, name, club, gender, and
-introduction (`intro`); `member_id` is then set to the generated `id` in the same transaction.
+required columns without changing existing member values. New member inserts include only
+supplied mobile number, name, gender, and introduction (`intro`); `member_id` is then set
+to the generated `id`. A selected club is saved in `tin_members_club_role` with that
+member ID, `fy_id=5`, `is_primary='Y'`, and `role_code='MEM'` in the same transaction.
+Club lookup uses this association table, allowing multiple clubs per member.
 
 When upgrading an existing database, pause agenda editing and run
 `php sql/migrate_member_references.php` from the project root before serving the updated code.
